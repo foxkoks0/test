@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub на пальцах</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #58a6ff;
+            --bg-color: #0d1117;
+            --glass-bg: rgba(22, 27, 34, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-color: #c9d1d9;
+            --text-header: #ffffff;
+            --accent: #2ea043;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: radial-gradient(circle at 15% 50%, rgba(46, 160, 67, 0.15), transparent 25%),
+                        radial-gradient(circle at 85% 30%, rgba(88, 166, 255, 0.15), transparent 25%);
+            background-size: 100% 100%;
+        }
+
+        .presentation-container {
+            width: 90vw;
+            max-width: 1200px;
+            height: 80vh;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: scale(0.9) translateY(20px);
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 4rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        .slide.previous {
+            opacity: 0;
+            transform: scale(1.1) translateY(-20px);
+            z-index: 5;
+        }
+
+        h1, h2 {
+            color: var(--text-header);
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), #a371f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-size: 3rem;
+            font-weight: 600;
+        }
+
+        p, li {
+            font-size: 1.5rem;
+            line-height: 1.6;
+            margin-bottom: 1.2rem;
+            font-weight: 300;
+        }
+
+        .highlight {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .analogy-box {
+            background: rgba(46, 160, 67, 0.1);
+            border-left: 4px solid var(--accent);
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .analogy-box p {
+            margin-bottom: 0;
+        }
+
+        /* Controls */
+        .controls {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1rem;
+            z-index: 100;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1.2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), #a371f7);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 0 0 24px 24px;
+        }
+
+        /* Visuals */
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+        
+        .code-chaos p {
+            font-family: monospace;
+            background: rgba(255,0,0,0.1);
+            color: #ff7b72;
+            padding: 0.5rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="presentation-container">
+        
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <span class="icon">🐙</span>
+            <h1>GitHub "на пальцах"</h1>
+            <p>Простое объяснение для тех, кто не пишет код.</p>
+        </div>
+
+        <!-- Slide 2: The Problem -->
+        <div class="slide">
+            <h2>Знакомая ситуация?</h2>
+            <div class="two-columns">
+                <div>
+                    <p>Вы работаете над важным документом с командой. Каждый вносит свои правки, пересылает файл по почте, и возникает хаос.</p>
+                </div>
+                <div class="code-chaos">
+                    <p>📄 Отчет.docx</p>
+                    <p>📄 Отчет_новый.docx</p>
+                    <p>📄 Отчет_финал.docx</p>
+                    <p>📄 Отчет_ТОЧНО_ФИНАЛ_v2.docx</p>
+                </div>
+            </div>
+            <div class="analogy-box">
+                <p><strong>Проблема:</strong> Трудно понять, кто что изменил, невозможно вернуть случайно удаленный кусок текста.</p>
+            </div>
+        </div>
+
+        <!-- Slide 3: The Solution -->
+        <div class="slide">
+            <span class="icon">✨</span>
+            <h2>Решение: Волшебная папка</h2>
+            <p><span class="highlight">GitHub</span> — это как продвинутый Google Docs или "машина времени" для ваших файлов.</p>
+            <ul>
+                <li>Система помнит <b>каждое</b> изменение.</li>
+                <li>Она знает, <b>кто</b> и <b>когда</b> его внес.</li>
+                <li>Вы всегда можете "отмотать время" назад.</li>
+            </ul>
+        </div>
+
+        <!-- Slide 4: Repo -->
+        <div class="slide">
+            <span class="icon">📁</span>
+            <h2>Репозиторий (Repository)</h2>
+            <p>Это ваша главная папка с проектом в интернете.</p>
+            <div class="analogy-box">
+                <p>Представьте, что это сейф, в котором лежит самая правильная, основная версия вашей книги или проекта. Доступ к нему есть у всей команды.</p>
+            </div>
+        </div>
+
+        <!-- Slide 5: Commit -->
+        <div class="slide">
+            <span class="icon">📸</span>
+            <h2>Коммит (Commit)</h2>
+            <p>Это "фотография" состояния файлов в определенный момент времени.</p>
+            <ul>
+                <li>Вместо кнопки "Сохранить", которая затирает старое, вы делаете коммит.</li>
+                <li>Каждый коммит нужно подписать (например: <i>"Добавил главу 3"</i>).</li>
+            </ul>
+            <div class="analogy-box">
+                <p>Вы собираете альбом истории проекта: страницу за страницей.</p>
+            </div>
+        </div>
+
+        <!-- Slide 6: Branch -->
+        <div class="slide">
+            <span class="icon">🌿</span>
+            <h2>Ветка (Branch)</h2>
+            <p>Это ваш личный черновик или "песочница".</p>
+            <p>Когда вы хотите что-то поменять, вы создаете <b>копию</b> проекта (ветку). Вы работаете в ней, ломаете, переписываете, и это <b>никак не влияет</b> на основную версию.</p>
+        </div>
+
+        <!-- Slide 7: Pull Request -->
+        <div class="slide">
+            <span class="icon">🤝</span>
+            <h2>Пул-реквест (Pull Request)</h2>
+            <p>Закончили работу в черновике? Пора объединить её с оригиналом.</p>
+            <ol>
+                <li>Вы создаете Пул-реквест (запрос на слияние).</li>
+                <li>Коллеги смотрят ваши правки, комментируют.</li>
+                <li>Если всё супер — нажимают кнопку, и ваши изменения вливаются в общую папку.</li>
+            </ol>
+        </div>
+
+        <!-- Slide 8: Why for non-devs? -->
+        <div class="slide">
+            <h2>Кому это нужно кроме программистов?</h2>
+            <div class="two-columns">
+                <ul>
+                    <li><b>Писателям:</b> контроль версий книги.</li>
+                    <li><b>Дизайнерам:</b> отслеживание изменений в документации.</li>
+                    <li><b>Менеджерам:</b> базы знаний и регламенты, которые никогда не "сломаются".</li>
+                </ul>
+                <div>
+                   <span class="icon" style="font-size: 8rem;">🚀</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn" id="prevBtn" disabled>← Назад</button>
+        <button class="btn" id="nextBtn">Вперед →</button>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressBar = document.getElementById('progressBar');
+        let currentSlideIndex = 0;
+
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'previous');
+                if (index === currentSlideIndex) {
+                    slide.classList.add('active');
+                } else if (index < currentSlideIndex) {
+                    slide.classList.add('previous');
+                }
+            });
+
+            // Update buttons
+            prevBtn.disabled = currentSlideIndex === 0;
+            nextBtn.disabled = currentSlideIndex === slides.length - 1;
+
+            // Update progress bar
+            const progress = ((currentSlideIndex + 1) / slides.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                updateSlides();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentSlideIndex < slides.length - 1) {
+                currentSlideIndex++;
+                updateSlides();
+            }
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.code === 'Space') {
+                if (currentSlideIndex < slides.length - 1) {
+                    currentSlideIndex++;
+                    updateSlides();
+                }
+            } else if (e.key === 'ArrowLeft') {
+                if (currentSlideIndex > 0) {
+                    currentSlideIndex--;
+                    updateSlides();
+                }
+            }
+        });
+
+        // Initial setup
+        updateSlides();
+    </script>
+</body>
+</html>
